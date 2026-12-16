@@ -1,0 +1,14 @@
+{
+  "name": "night-shift-tech-debt-crew",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/crew.js",
+    "once": "node src/crew.js --once",
+    "report": "node src/report.js",
+    "test": "node --test"
+  }
+}
