@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 
 export function buildMorningReport(state, triaged) {
   const date = new Date().toLocaleDateString();

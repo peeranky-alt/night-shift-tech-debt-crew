@@ -10,11 +10,19 @@ export async function runCycle(options) {
   const triaged = triageIssues(issues);
   let handled = 0;
 
+  const { maybeRunTirion } = await import('./handoff.js');
+
   for (const issue of triaged) {
     if (state.processed[issue.key]) continue;
     if (issue.lane === 'backlog') continue;
 
-    await writeHandoff(join(runsDir, 'handoffs'), issue);
+    const briefPath = await writeHandoff(join(runsDir, 'handoffs'), issue);
+    
+    await maybeRunTirion(briefPath, { 
+        enabled: Boolean(executeFixes), 
+        bin: process.env.TIRION_BIN || 'tirion' 
+    });
+
     state.processed[issue.key] = new Date().toISOString();
     handled++;
     await saveCheckpoint(checkpointPath, state);
@@ -33,6 +41,7 @@ export async function main() {
   const args = process.argv.slice(2);
   const isDemo = args.includes('--demo');
   const once = args.includes('--once');
+  const executeFixes = args.includes('--execute-fixes');
 
   let issues = [];
   if (isDemo) {
@@ -54,7 +63,13 @@ export async function main() {
   const state = await loadCheckpoint(checkpointPath);
   const runsDir = 'runs';
 
-  await runCycle({ issues, state, checkpointPath, runsDir, executeFixes: false });
+  await runCycle({ 
+    issues, 
+    state, 
+    checkpointPath, 
+    runsDir, 
+    executeFixes 
+  });
 
   if (!once) {
     console.log('Running once in demo/skeleton mode...');
@@ -62,5 +77,8 @@ export async function main() {
 }
 
 if (process.argv[1] === import.meta.url.replace(/^file:\/\//, '')) {
-  main();
+  main().catch(err => {
+    console.error(err);
+    process.exitCode = 1;
+  });
 }
