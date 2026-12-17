@@ -1,1 +1,15 @@
-{"budget":{"maxModelCalls":12,"maxToolCalls":12},"description":"Reads SonarQube Cloud issues for the project and triages them into overnight lanes.","handoffs":["tirion-fixer"],"id":"sonar-triager","instructions":"Read the open SonarQube Cloud issues for the configured project. Score each issue by severity (BLOCKER, CRITICAL, MAJOR, MINOR, INFO) and type (VULNERABILITY, BUG, SECURITY_HOTSPOT, CODE_SMELL) using the scoring in src/triage.js. Assign lanes: fix-now, tonight, backlog. Skip any issue already marked processed in state/checkpoint.json so a resumed run never repeats work. Hand fix-now and tonight issues to the tirion-fixer agent with the issue key, rule, component, line and message. Never invent issues: only report what SonarQube returned. Keep model calls small and spaced out; the free Gemini tier allows about 500 requests per day.","model":"google:gemini-3.1-flash-lite","name":"Sonar Triager","note":"Budget is deliberately small for free-tier quota pacing during the 6-hour autonomous run.","tools":["terminal_read","terminal_exec"]}
+{
+  "budget": {
+    "maxModelCalls": 12,
+    "maxToolCalls": 12
+  },
+  "description": "Reads SonarQube Cloud issues for the project and triages them into overnight lanes.",
+  "handoffs": [
+    "tirion-fixer"
+  ],
+  "id": "sonar-triager",
+  "instructions": "Read the open SonarQube Cloud issues for the configured project. Score each issue by severity (BLOCKER, CRITICAL, MAJOR, MINOR, INFO) and type (VULNERABILITY, BUG, SECURITY_HOTSPOT, CODE_SMELL) using the scoring in src/triage.js. Assign lanes: fix-now, tonight, backlog. Skip any issue already marked processed in state/checkpoint.json so a resumed run never repeats work. Hand fix-now and tonight issues to the tirion-fixer agent with the issue key, rule, component, line and message. Never invent issues: only report what SonarQube returned. Keep model calls small and spaced out; the free Gemini tier allows about 500 requests per day.",
+  "model": "google:gemini-3.1-flash-lite",
+  "name": "Sonar Triager",
+  "note": "Budget is deliberately small for free-tier quota pacing during the 6-hour autonomous run."
+}
