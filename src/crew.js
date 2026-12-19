@@ -2,7 +2,7 @@ import { triageIssues } from './triage.js';
 import { loadCheckpoint, saveCheckpoint } from './checkpoint.js';
 import { writeHandoff } from './handoff.js';
 import { buildMorningReport } from './report.js';
-import { appendFile, writeFile } from 'node:fs/promises';
+import { appendFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export async function runCycle(options) {
@@ -29,9 +29,11 @@ export async function runCycle(options) {
   }
 
   state.runs++;
+  await mkdir(runsDir, { recursive: true });
   const logPath = join(runsDir, `${new Date().toISOString().split('T')[0]}.log`);
   await appendFile(logPath, JSON.stringify({ ts: new Date().toISOString(), event: "cycle", total: issues.length, handled }) + '\n');
   await writeFile(join(runsDir, 'morning-report.md'), buildMorningReport(state, triaged));
+  await saveCheckpoint(checkpointPath, state);
 
   return { triaged, handled };
 }
@@ -43,36 +45,42 @@ export async function main() {
   const once = args.includes('--once');
   const executeFixes = args.includes('--execute-fixes');
 
-  let issues = [];
-  if (isDemo) {
-    issues = [
-      { key: 'VULN-1', severity: 'CRITICAL', type: 'VULNERABILITY', rule: 'X', component: 'A', line: 1, message: 'Crit vuln' },
-      { key: 'BUG-1', severity: 'MAJOR', type: 'BUG', rule: 'Y', component: 'B', line: 2, message: 'Major bug' },
-      { key: 'SMELL-1', severity: 'MINOR', type: 'CODE_SMELL', rule: 'Z', component: 'C', line: 3, message: 'Minor smell' }
-    ];
-  } else {
+  async function loadIssues() {
+    if (isDemo) {
+      return [
+        { key: 'VULN-1', severity: 'CRITICAL', type: 'VULNERABILITY', rule: 'X', component: 'A', line: 1, message: 'Crit vuln' },
+        { key: 'BUG-1', severity: 'MAJOR', type: 'BUG', rule: 'Y', component: 'B', line: 2, message: 'Major bug' },
+        { key: 'SMELL-1', severity: 'MINOR', type: 'CODE_SMELL', rule: 'Z', component: 'C', line: 3, message: 'Minor smell' }
+      ];
+    }
     if (!process.env.SONAR_PROJECT_KEY || !process.env.SONAR_TOKEN) {
       console.error('SONAR_PROJECT_KEY and SONAR_TOKEN must be set');
       process.exit(1);
     }
     const { fetchIssues } = await import('./sonar.js');
-    issues = await fetchIssues({ projectKey: process.env.SONAR_PROJECT_KEY });
+    return fetchIssues({ projectKey: process.env.SONAR_PROJECT_KEY });
   }
 
-  const checkpointPath = 'state/checkpoint.json';
+  const checkpointPath = process.env.CHECKPOINT_PATH || 'state/checkpoint.json';
   const state = await loadCheckpoint(checkpointPath);
-  const runsDir = 'runs';
+  const runsDir = process.env.RUNS_DIR || 'runs';
+  const intervalMs = Number(process.env.CREW_INTERVAL_MS || 30 * 60 * 1000);
 
-  await runCycle({ 
-    issues, 
-    state, 
-    checkpointPath, 
-    runsDir, 
-    executeFixes 
-  });
-
-  if (!once) {
-    console.log('Running once in demo/skeleton mode...');
+  // Overnight loop: checkpoint is saved after every issue, so killing
+  // this process at any point and restarting resumes without redoing
+  // processed issues. --once runs a single cycle (demo / judges).
+  for (;;) {
+    const issues = await loadIssues();
+    const { handled } = await runCycle({
+      issues,
+      state,
+      checkpointPath,
+      runsDir,
+      executeFixes
+    });
+    console.log(JSON.stringify({ ts: new Date().toISOString(), event: 'cycle', total: issues.length, handled, runs: state.runs }));
+    if (once) break;
+    await new Promise(resolve => setTimeout(resolve, intervalMs));
   }
 }
 
