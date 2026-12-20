@@ -13,5 +13,9 @@
 - No submission, post or spending was made by this run.
 
 ## Next Steps
-- Main Night Shift push remains 21-23 Dec 2026 (pull-the-plug resume test and demo video still to do).
+- Done since this report: pull-the-plug resume verified and pushed
+  (19 Dec, commit 3a6e2e9 — real overnight loop, checkpoint per issue,
+  hard-kill/restart handles 0 already-processed issues); silent captioned
+  demo video built 20 Dec (2:45).
+- Remaining: feedback form + final submission before 23 Dec 19:29 WAT.
 - Do not ask Ade to enable Vortex; it is paid-plan blocked as above.

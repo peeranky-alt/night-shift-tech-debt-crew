@@ -31,6 +31,25 @@ No dependencies to install.
 `state/checkpoint.json` is saved after every issue, so killing the process and restarting picks up where it left off and never re-handles a processed issue.
 
 ## Night Shift hackathon note
+Built for the WeMakeDevs Night Shift hackathon (16–23 Dec 2026) by Francis Ikenna.
+Mandatory stack: Tirion (main builder + fixer agent), Omega agents
+(`agents/sonar-triager.omega.json`, `agents/tirion-fixer.omega.json`), and
+SonarQube Cloud as the quality gate (Passed, 0 open issues on main).
+
+Proof:
+- Genuine ≥6h unattended run: 17 Dec 2026, 01:11:41–07:18:28 WAT
+  (6h06m47s), 26 cycles, 26 SonarQube fetches, tests 5/5 every cycle.
+  Full timestamped log: `runs/autonomous-run-2026-12-17.txt`;
+  summary: `runs/morning-report.md`. Fixed=0 because the gate was already
+  clean — logged honestly, no faked fixes.
+- Pull-the-plug: the loop checkpoints after every issue. Hard-kill it
+  mid-shift, restart, and nothing already processed is re-handled while the
+  run counter keeps counting. Re-run it yourself, no credentials needed:
+  `CREW_INTERVAL_MS=1500 node src/crew.js --demo`, kill it, then
+  `node src/crew.js --demo --once` (handled=0).
+- Honest blocker: SonarQube Vortex requires a paid Enterprise/annual Team
+  subscription; this Free org could not enable it (attempted, refused,
+  nothing bought). The SonarQube API is the free route used instead.
 
 ## Licence
 MIT.
