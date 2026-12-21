@@ -18,12 +18,19 @@ export async function runCycle(options) {
 
     const briefPath = await writeHandoff(join(runsDir, 'handoffs'), issue);
     
-    await maybeRunTirion(briefPath, { 
-        enabled: Boolean(executeFixes), 
-        bin: process.env.TIRION_BIN || 'tirion' 
+    const fix = await maybeRunTirion(briefPath, {
+        enabled: Boolean(executeFixes),
+        bin: process.env.TIRION_BIN || 'tirion'
     });
 
-    state.processed[issue.key] = new Date().toISOString();
+    state.processed[issue.key] = {
+      at: new Date().toISOString(),
+      lane: issue.lane,
+      score: issue.score,
+      brief: briefPath,
+      fixRan: fix.ran,
+      fixReason: fix.ran ? null : fix.reason
+    };
     handled++;
     await saveCheckpoint(checkpointPath, state);
   }
@@ -46,6 +53,13 @@ export async function main() {
   const executeFixes = args.includes('--execute-fixes');
 
   async function loadIssues() {
+    const fileIdx = args.indexOf('--issues-file');
+    if (fileIdx !== -1) {
+      // Local issue import (Sonar-shaped JSON array) — lets a team run the
+      // crew on exported issues, and powers the seeded live-fix proof.
+      const { readFile } = await import('node:fs/promises');
+      return JSON.parse(await readFile(args[fileIdx + 1], 'utf8'));
+    }
     if (isDemo) {
       return [
         { key: 'VULN-1', severity: 'CRITICAL', type: 'VULNERABILITY', rule: 'X', component: 'A', line: 1, message: 'Crit vuln' },

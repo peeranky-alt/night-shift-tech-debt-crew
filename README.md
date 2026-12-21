@@ -59,7 +59,7 @@ MIT.
 |---|---|
 | Tirion + SonarQube (25) | Tirion main builder; SonarQube Cloud gate Passed, 0 issues; 26 live Sonar fetches in `runs/autonomous-run-2026-12-17.txt` |
 | Omega (25) | `agents/sonar-triager.omega.json` → handoff → `agents/tirion-fixer.omega.json`, budgets + instructions in-repo |
-| Together (20) | Sonar issue → Omega triage lanes → Tirion fix brief (`src/handoff.js`) → checkpoint → morning report |
+| Together (20) | Sonar issue → Omega triage lanes → Tirion fix brief (`src/handoff.js`) → checkpoint → morning report; live fix cycle proven 21 Dec in `runs/live-fix-proof-2026-12-21/` (seeded debt, tests 2/4→4/4, suite 9/9, resume handled=0) |
 | Real-team use (20) | Point `SONAR_PROJECT_KEY` at any SonarQube project; overnight triage, no repeats on resume, morning report for standup |
 | Demo (10) | https://youtu.be/XxB3lSSJytM (1:41, AI voice disclosed, real Tirion capture, live kill/restart) |
 
@@ -67,3 +67,11 @@ Links: Sonar https://sonarcloud.io/project/overview?id=peeranky-alt_night-shift-
 
 ## Why a real team keeps it
 Tech-debt queues grow while teams sleep. This crew does the boring first pass overnight — severity lanes, precise fix briefs, checkpointed so a crashed runner never redoes work — and leaves one morning report instead of a noisy backlog. Fixed=0 in the proof run because the gate was already clean; the system correctly did nothing rather than inventing work.
+
+## Live-fix proof (21 Dec 2026)
+Seeded-debt end-to-end fix, honestly labelled (the 6h run's Sonar gate was
+clean, Fixed=0): crew triaged a CRITICAL bug to fix-now, wrote the Tirion
+brief, Tirion CLI fixed `examples/live-fix/pricing.js`, tests flipped
+2/4 → 4/4 (full suite 9/9), resume handled=0. Full evidence, diff,
+checkpoint and reproduce steps: `runs/live-fix-proof-2026-12-21/README.md`.
+Local issue import: `node src/crew.js --once --issues-file <sonar-shaped.json> [--execute-fixes]`.

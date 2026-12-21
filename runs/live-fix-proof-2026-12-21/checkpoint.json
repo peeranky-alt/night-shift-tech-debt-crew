@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "startedAt": "2026-12-21T13:53:31.987Z",
+  "updatedAt": "2026-12-21T13:54:37.729Z",
+  "processed": {
+    "SEEDED-LIVEFIX-1": {
+      "at": "2026-12-21T13:54:34.075Z",
+      "lane": "fix-now",
+      "score": 50,
+      "brief": "runs/live-fix-proof-2026-12-21/handoffs/SEEDED-LIVEFIX-1.md",
+      "fixRan": true,
+      "fixReason": null
+    }
+  },
+  "runs": 2
+}

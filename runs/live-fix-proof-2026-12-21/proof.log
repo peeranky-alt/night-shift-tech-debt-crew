@@ -1,0 +1,41 @@
+=== LIVE-FIX PROOF 2026-12-21 14:53:16 WAT ===
+Seeded debt, honestly labelled. Before-state tests:
+✔ normal discount (1.102355ms)
+✔ 100% discount is free (0.192619ms)
+✖ negative discount never raises the price (1.158661ms)
+✖ over-100% discount never goes negative (0.321042ms)
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
+✖ failing tests:
+✖ negative discount never raises the price (1.158661ms)
+✖ over-100% discount never goes negative (0.321042ms)
+{"ts":"2026-12-21T13:53:22.220Z","event":"cycle","total":1,"handled":1,"runs":1}
+--- attempt1: tirion workspace-record mismatch, fixRan=false recorded honestly; relinked, retrying 14:53:29 WAT ---
+{"ts":"2026-12-21T13:54:34.134Z","event":"cycle","total":1,"handled":1,"runs":1}
+--- after Tirion fix 2026-12-21 14:54:36 WAT ---
+--- runs/live-fix-proof-2026-12-21/pricing.before.js	2026-12-21 13:53:16.190848069 +0000
++++ examples/live-fix/pricing.js	2026-12-21 13:54:18.869850737 +0000
+@@ -2,6 +2,7 @@
+ // Deliberately buggy BEFORE state is preserved in
+ // runs/live-fix-proof-2026-12-21/pricing.before.js
+ export function applyDiscount(total, pct) {
+-  if (pct == 100) return 0;
++  if (pct >= 100) return 0;
++  if (pct <= 0) return total;
+   return total - (total * pct) / 100;
+ }
+example tests:
+✔ normal discount (1.116297ms)
+✔ 100% discount is free (0.194142ms)
+✔ negative discount never raises the price (0.138298ms)
+✔ over-100% discount never goes negative (0.209495ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+full suite:
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+resume re-run (must handle 0):
+{"ts":"2026-12-21T13:54:37.729Z","event":"cycle","total":1,"handled":0,"runs":2}
