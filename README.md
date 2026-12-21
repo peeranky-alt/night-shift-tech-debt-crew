@@ -58,10 +58,10 @@ MIT.
 | Criterion | Evidence in this repo |
 |---|---|
 | Tirion + SonarQube (25) | Tirion main builder; SonarQube Cloud gate Passed, 0 issues; 26 live Sonar fetches in `runs/autonomous-run-2026-12-17.txt` |
-| Omega (25) | `agents/sonar-triager.omega.json` → handoff → `agents/tirion-fixer.omega.json`, budgets + instructions in-repo |
+| Omega (25) | `agents/sonar-triager.omega.json` ran live in all 26 cycles of the 17 Dec 6h run (`omega_calls=26`, per-cycle `ran sonar-triager` in `runs/autonomous-run-2026-12-17.txt`) → handoff → `agents/tirion-fixer.omega.json`, budgets + instructions in-repo |
 | Together (20) | Sonar issue → Omega triage lanes → Tirion fix brief (`src/handoff.js`) → checkpoint → morning report; live fix cycle proven 21 Dec in `runs/live-fix-proof-2026-12-21/` (seeded debt, tests 2/4→4/4, suite 9/9, resume handled=0) |
 | Real-team use (20) | Point `SONAR_PROJECT_KEY` at any SonarQube project; overnight triage, no repeats on resume, morning report for standup |
-| Demo (10) | https://youtu.be/XxB3lSSJytM (1:41, AI voice disclosed, real Tirion capture, live kill/restart) |
+| Demo (10) | https://youtu.be/t1kRGFxJQno (1:11, Francis's real voice, live-fix proof, captions) |
 
 Links: Sonar https://sonarcloud.io/project/overview?id=peeranky-alt_night-shift-tech-debt-crew · Morning report `runs/morning-report.md` · Run log `runs/autonomous-run-2026-12-17.txt`
 

@@ -17,5 +17,5 @@
   (19 Dec, commit 3a6e2e9 — real overnight loop, checkpoint per issue,
   hard-kill/restart handles 0 already-processed issues); silent captioned
   demo video built 20 Dec (2:45).
-- Submitted 20 Dec 2026 12:02 WAT (solo); demo https://youtu.be/XxB3lSSJytM
+- Submitted 20 Dec 2026 12:02 WAT (solo); demo https://youtu.be/t1kRGFxJQno (real voice, submission edited 21 Dec)
 - Do not ask Ade to enable Vortex; it is paid-plan blocked as above.
